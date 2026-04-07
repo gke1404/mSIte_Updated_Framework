@@ -36,3 +36,6 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Local mobile app binary; too large for GitHub and should stay untracked
+src/test/resources/credentials/app-prod-release_8.9.41.apk
