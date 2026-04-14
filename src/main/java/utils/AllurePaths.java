@@ -5,7 +5,7 @@ import java.nio.file.Paths;
 
 public final class AllurePaths {
 
-    private static final String DEFAULT_RESULTS_DIR = "target/allure-results";
+    private static final String DEFAULT_RESULTS_DIR = "allure-results";
 
     private AllurePaths() {
     }

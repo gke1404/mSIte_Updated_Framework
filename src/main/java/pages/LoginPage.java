@@ -41,6 +41,10 @@ public class LoginPage extends BasePage {
     @iOSXCUITFindBy(accessibility = "Yes, Logout")
     private WebElement yesLogoutButton;
 
+    @AndroidFindBy(accessibility = "OTP Verification")
+    @iOSXCUITFindBy(accessibility = "OTP Verification")
+    private WebElement otpVerification;
+
     @AndroidFindBy(accessibility = "Please enter a valid OTP")
     @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Please enter a valid OTP']")
     private WebElement invalidOtpMessage;
@@ -148,14 +152,13 @@ public class LoginPage extends BasePage {
     }
 
     // ---------- New Default PIN Method (Cross-platform Safe) ----------
-    public void enterPinOneToSix() throws InterruptedException {
+    public void enterPinOneToSix() {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         String platformName = driver.getCapabilities().getCapability("platformName").toString();
 
         if (platformName.equalsIgnoreCase("Android")) {
             // 1. Wait for the OTP header to ensure the screen is loaded
-            wait.until(ExpectedConditions.presenceOfElementLocated(
-                    AppiumBy.androidUIAutomator("new UiSelector().description(\"OTP Verification\")")));
+            waitForVisibility(otpVerification);
 
             // 2. Locate the EditText field using the class name from your DOM
             WebElement otpField = wait.until(ExpectedConditions.elementToBeClickable(
@@ -166,7 +169,7 @@ public class LoginPage extends BasePage {
             otpField.sendKeys("123456");
 
         } else if (platformName.equalsIgnoreCase("iOS")) {
-            Thread.sleep(2000);
+
             // iOS remains the same, but always find inside the loop to avoid Stale exceptions
             for (int i = 1; i <= 6; i++) {
                 wait.until(ExpectedConditions.elementToBeClickable(
