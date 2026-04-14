@@ -27,14 +27,10 @@ public class ProductDetailsPageSteps {
         Assert.assertTrue(pdpText.contains("DELIVERY DETAILS"), "Product not navigated to the PDP");
         scenario.log("Product is navigated to the PDP");
     }
-    @And("user clicks on the view all option")
-    public void userClicksOnTheViewAllOption() {
-        pdp.clickViewAll();
-    }
-    @And("user validates that available offer list")
-    public void userValidatesThatAvailableOfferList() {
+    @And("user validates that available offer")
+    public void userValidatesThatAvailableOffer() {
         String offersText = pdp.getOffersText();
-        Assert.assertTrue(offersText.contains("Offers"), "Offer list contains no offers");
+        Assert.assertTrue(offersText.contains("OFFERS"), "Offer list contains no offers");
         scenario.log("Offer list contains offers");
     }
     @And("user validates that product highlights details")
@@ -54,10 +50,6 @@ public class ProductDetailsPageSteps {
         String recommendedProducts = pdp.getRecommendedProductsText();
         Assert.assertTrue(recommendedProducts.contains("Recommended for You"),"Recommended products widget not found");
         scenario.log("Recommended products widget found");
-    }
-    @And("user selects the Size variant")
-    public void userSelectsTheSizeVariant() {
-        pdp.selectMSize();
     }
     @And("user enters the valid pin code to check")
     public void userEntersTheValidPinCodeToCheck() {

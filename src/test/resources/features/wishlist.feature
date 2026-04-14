@@ -1,6 +1,7 @@
 Feature: Verify the Wishlist Module in the Application
 
   Background:
+    Given user clicks on the Account
     When user clicks on the Login button
     And user enters the mobile number
     And user clicks on the Continue button

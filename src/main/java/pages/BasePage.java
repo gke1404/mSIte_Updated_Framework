@@ -4,6 +4,8 @@ import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.PerformsTouchActions;
 import io.appium.java_client.TouchAction;
 import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.android.nativekey.AndroidKey;
+import io.appium.java_client.android.nativekey.KeyEvent;
 import io.appium.java_client.ios.IOSDriver;
 import io.appium.java_client.touch.offset.ElementOption;
 import org.openqa.selenium.*;
@@ -34,6 +36,17 @@ public class BasePage {
 
     public void waitForVisibility(WebElement element) {
         wait.until(ExpectedConditions.visibilityOf(element));
+    }
+
+    public void closeKeyboardBeforeNextField() {
+        try {
+            if (driver instanceof IOSDriver) {
+                ((IOSDriver) driver).executeScript("mobile: hideKeyboard", Map.of());
+            } else if (driver instanceof AndroidDriver) {
+                driver.navigate().back();
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     public void waitForStaleness(WebElement element) {
@@ -364,6 +377,66 @@ public class BasePage {
             }
         }
         throw new RuntimeException("Unable to click element after scrolling " + maxScrollAttempts + " times");
+    }
+
+    public void scrollToElementAndFocus(WebElement element) {
+        int maxScrollAttempts = 6;
+
+        for (int attempt = 0; attempt < maxScrollAttempts; attempt++) {
+            try {
+                if (isElementReachableAboveKeyboard(element)) {
+                    safeClick(element);
+                    return;
+                }
+            } catch (Exception ignored) {
+            }
+
+            scrollUpInVisibleArea();
+            pauseAfterScroll();
+        }
+        throw new RuntimeException("Unable to focus element after scrolling " + maxScrollAttempts + " times");
+    }
+
+    private boolean isElementReachableAboveKeyboard(WebElement element) {
+        if (!element.isDisplayed()) {
+            return false;
+        }
+
+        int screenHeight = driver.manage().window().getSize().getHeight();
+        int safeBottomY = (int) (screenHeight * 0.60);
+        Rectangle rect = element.getRect();
+        int elementCenterY = rect.getY() + rect.getHeight() / 2;
+
+        return elementCenterY > 0 && elementCenterY <= safeBottomY;
+    }
+
+    private void scrollUpInVisibleArea() {
+        Dimension size = driver.manage().window().getSize();
+        int centerX = size.width / 2;
+        int startY = (int) (size.height * 0.55);
+        int endY = (int) (size.height * 0.22);
+
+        if (driver instanceof IOSDriver) {
+            Map<String, Object> swipeParams = new HashMap<>();
+            swipeParams.put("duration", 0.2);
+            swipeParams.put("fromX", centerX);
+            swipeParams.put("fromY", startY);
+            swipeParams.put("toX", centerX);
+            swipeParams.put("toY", endY);
+            driver.executeScript("mobile: dragFromToForDuration", swipeParams);
+            return;
+        }
+
+        performSwipe(centerX, startY, centerX, endY);
+    }
+
+    private void pauseAfterScroll() {
+        try {
+            Thread.sleep(300);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new RuntimeException("Thread interrupted while waiting after scroll", e);
+        }
     }
 
     public void tapElement(WebElement element) {

@@ -3,6 +3,7 @@ package utils;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
 
 public class AllureCategoryWriter {
 
@@ -29,7 +30,8 @@ public class AllureCategoryWriter {
         """;
 
         try {
-            File file = new File("allure-results/categories.json");
+            Path resultsDir = AllurePaths.resultsDir();
+            File file = resultsDir.resolve("categories.json").toFile();
             file.getParentFile().mkdirs();
 
             FileWriter writer = new FileWriter(file);

@@ -6,6 +6,7 @@ import io.appium.java_client.ios.IOSDriver;
 
 import java.io.File;
 import java.io.FileWriter;
+import java.nio.file.Path;
 import java.util.Properties;
 
 public class AllureEnvironmentWriter {
@@ -19,8 +20,8 @@ public class AllureEnvironmentWriter {
 
         try {
             Properties props = new Properties();
-            props.setProperty("Environment", "UAT");
-            props.setProperty("Automation", "SSBeauty Apps Regression");
+            props.setProperty("Environment", "Pre-Production");
+            props.setProperty("Automation", "Shoppers Stop Apps Regression");
 
             if (driver instanceof AndroidDriver) {
                 props.setProperty("Platform", "Android");
@@ -30,6 +31,8 @@ public class AllureEnvironmentWriter {
                         driver.getCapabilities().getCapability("platformVersion").toString());
                 props.setProperty("App Package",
                         driver.getCapabilities().getCapability("appPackage").toString());
+                props.setProperty("App Version", "8.9.41(7)"
+                );
 
             } else if (driver instanceof IOSDriver) {
                 props.setProperty("Platform", "iOS");
@@ -37,9 +40,12 @@ public class AllureEnvironmentWriter {
                         driver.getCapabilities().getCapability("deviceName").toString());
                 props.setProperty("OS Version",
                         driver.getCapabilities().getCapability("platformVersion").toString());
+                props.setProperty("App Version", "1.5.0(60)"
+                        );
             }
 
-            File file = new File("allure-results/environment.properties");
+            Path resultsDir = AllurePaths.resultsDir();
+            File file = resultsDir.resolve("environment.properties").toFile();
             file.getParentFile().mkdirs();
 
             FileWriter writer = new FileWriter(file);

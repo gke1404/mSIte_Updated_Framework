@@ -1,6 +1,7 @@
 package stepDefinitions;
 
 import context.TestContext;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.Scenario;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -39,7 +40,7 @@ public class LoginSteps {
        loginPage.clickOnContinueButton();
     }
     @Then("user enters the OTP")
-    public void userEntersTheOTP() {
+    public void userEntersTheOTP() throws InterruptedException {
         loginPage.enterPinOneToSix();
     }
     @Then("user validates that login successfully")
@@ -48,6 +49,18 @@ public class LoginSteps {
         Assert.assertTrue(username != null && username.contains("Total Spends"),
                 "User not logged in");
         scenario.log("Username is: " + username);
+    }
+    @When("user enters the invalid mobile number")
+    public void userEntersTheInvalidMobileNumber() throws InterruptedException {
+        String mobileNumber = context.credsLoader.get("login.invalidNumber");
+        loginPage.enterUserName(mobileNumber);
+        scenario.log("Entered mobile number: " + mobileNumber);
+    }
+    @Then("user validates that error message is displayed for invalid Number")
+    public void userValidatesThatErrorMessageIsDisplayedForInvalidNumber() {
+        String invalidMsg = loginPage.getInvalidMobileNumberMessage();
+        Assert.assertTrue(invalidMsg.contains("Please enter a valid mobile number"), "Invalid Mobile Number message not displayed");
+        scenario.log("Invalid Mobile Number Message: " + invalidMsg);
     }
     @Then("user clicks on the Logout button")
     public void userClicksOnTheLogoutButton() {
@@ -64,7 +77,7 @@ public class LoginSteps {
         scenario.log("Entered mobile number: " + mobileNumber);
     }
     @Then("user enters the Invalid OTP")
-    public void userEntersTheInvalidOTP() {
+    public void userEntersTheInvalidOTP() throws InterruptedException {
         loginPage.enterPinOneToSix();
     }
     @Then("user validates that Invalid OTP message is displayed")
@@ -83,5 +96,4 @@ public class LoginSteps {
         Assert.assertTrue(resendOtpMessage.contains("OTP has sent!"), "Error message is not displayed");
         scenario.log("Resend OTP sent successfully: " + resendOtpMessage);
     }
-
 }

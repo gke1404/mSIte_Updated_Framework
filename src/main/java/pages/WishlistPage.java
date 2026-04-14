@@ -3,31 +3,50 @@ package pages;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
-import io.cucumber.java.en_scouse.An;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.PageFactory;
 
 public class WishlistPage extends BasePage {
 
     @AndroidFindBy(accessibility = "Wishlist")
+    @iOSXCUITFindBy(accessibility = "Wishlist")
     private WebElement wishlist;
+
     @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'Products Wishlisted')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'Products Wishlisted')]")
     private WebElement productsWishlist;
+
     @AndroidFindBy(xpath = "(//android.view.View[@content-desc='Move To Bag'])[2]")
+    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeStaticText[@name='Move To Bag'])[2]")
     private WebElement moveToBag;
+
     @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'M')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='M']")
     private WebElement size;
+
     @AndroidFindBy(accessibility = "Move To Bag")
+    @iOSXCUITFindBy(accessibility = "Move To Bag")
     private WebElement moveToBag2;
+
     @AndroidFindBy(accessibility = "Product Added to bag")
+    @iOSXCUITFindBy(accessibility = "Product Added to bag")
     private WebElement addToBagText;
+
     @AndroidFindBy(xpath = "(//android.view.View//android.widget.ImageView[3])[1]")
+    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeOther//XCUIElementTypeImage)[3]")
     private WebElement wishlistIcon;
+
     @AndroidFindBy(xpath = "(//android.widget.ScrollView//android.view.View//android.widget.ImageView[1])[1]")
+    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeOther//XCUIElementTypeOther//XCUIElementTypeImage)[7]")
     private WebElement removeIcon;
+
     @AndroidFindBy(accessibility = "Remove Item")
+    @iOSXCUITFindBy(accessibility = "Remove Item")
     private WebElement removeItem;
+
     @AndroidFindBy(accessibility = "Removed from your Wishlist")
+    @iOSXCUITFindBy(accessibility = "Removed from your Wishlist")
     private WebElement removeFromWishlist;
 
     public WishlistPage(AppiumDriver driver) {
@@ -42,7 +61,7 @@ public class WishlistPage extends BasePage {
 
     public String getWishlistText() {
         waitForVisibility(productsWishlist);
-        return productsWishlist.getAttribute("content-desc");
+        return getAttribute(productsWishlist);
     }
 
     public void clickMoveToBag() {
@@ -62,7 +81,7 @@ public class WishlistPage extends BasePage {
 
     public String getAddToBagText() {
         waitForVisibility(addToBagText);
-        return addToBagText.getAttribute("content-desc");
+        return getAttribute(addToBagText);
     }
 
     public void clickWishlistIcon() {
@@ -82,6 +101,6 @@ public class WishlistPage extends BasePage {
 
     public String getRemoveItemText() {
         waitForVisibility(removeFromWishlist);
-        return removeFromWishlist.getAttribute("content-desc");
+        return getAttribute(removeFromWishlist);
     }
 }

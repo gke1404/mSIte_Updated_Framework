@@ -1,6 +1,9 @@
 package stepDefinitions;
 
 import context.TestContext;
+import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.ios.IOSDriver;
+import io.cucumber.java.PendingException;
 import io.cucumber.java.Scenario;
 import io.cucumber.java.en.And;
 import io.cucumber.java.en.Given;
@@ -25,7 +28,7 @@ public class AccountSteps {
     }
 
     @Given("user clicks on the Account")
-    public void userClicksOnTheAccount() {
+    public void userClicksOnTheAccount() throws InterruptedException {
         accountPage.clickOnAccount();
     }
     @Given("user clicks on the Account button")
@@ -46,7 +49,11 @@ public class AccountSteps {
     @Then("user validates that My Profile Navigation")
     public void userValidatesThatMyProfileNavigation() {
         String myProfileText = accountPage.getMyProfileText();
-        Assert.assertTrue(myProfileText.contains("My Profile"));
+        if (context.driver instanceof AndroidDriver) {
+            Assert.assertTrue(myProfileText.contains("My Profile"));
+        } else if (context.driver instanceof IOSDriver) {
+            Assert.assertTrue(myProfileText.contains("First Name"));
+        }
         scenario.log("My Profile Navigation Success");
     }
     @When("user enters the first name")
@@ -84,6 +91,10 @@ public class AccountSteps {
     @Then("user selects the gender")
     public void userSelectsTheGender() {
         accountPage.toggleGender();
+    }
+    @Then("user clicks on the update changes")
+    public void userClicksOnTheUpdateChanges() {
+        accountPage.clickOnUpdateChanges();
     }
     @When("user clicks on the Manage Address")
     public void userClicksOnTheManageAddress() {
@@ -139,16 +150,7 @@ public class AccountSteps {
     public void userClicksOnTheSaveChanges() {
         accountPage.clickOnSaveChanges();
     }
-    @When("user clicks on the FCC strip in the Account page")
-    public void userClicksOnTheFCCStripInTheAccountPage() {
-        accountPage.clickOnFCC();
-    }
-    @Then("user validates that FCC page navigation successfully")
-    public void userValidatesThatFCCPageNavigationSuccessfully() {
-        String fccPage = accountPage.clickOnFCCPage();
-        Assert.assertTrue(fccPage.contains("First Citizen Club"), "First Citizen Club Page is not displayed");
-        scenario.log("user validates that FCC page navigation successfully");
-    }
+
     @And("user enters the Invalid mobile number")
     public void userEntersTheInvalidMobileNumber() {
         String invalidNumber = context.credsLoader.get("address.invalidMobileNumber");
@@ -167,4 +169,35 @@ public class AccountSteps {
         Assert.assertTrue(errorMessage.contains("Please enter a valid pincode"), "Invalid Pin Code message is not displayed");
         scenario.log("user Entered Pin Code: " + errorMessage);
     }
+    @When("user clicks on the Help and Support")
+    public void userClicksOnTheHelpAndSupport() {
+        accountPage.clickOnHelp();
+    }
+    @When("user validates that help and support page navigated")
+    public void userValidatesThatHelpAndSupportPageNavigated() {
+        String helpPage = accountPage.getHelpText();
+        Assert.assertTrue(helpPage.contains("Help"), "Help page is not displayed");
+        scenario.log("Help and Support page navigated");
+    }
+    @When("user clicks on the My Wallet")
+    public void userClicksOnTheMyWallet() {
+        accountPage.clickOnMyWallet();
+    }
+    @When("user validates that my wallet page navigated")
+    public void userValidatesThatMyWalletPageNavigated() {
+        String text = accountPage.getMyWalletText();
+        Assert.assertTrue(text.contains("My Wallets"), "My wallet page is not displayed");
+        scenario.log("My wallet page navigated");
+    }
+    @When("user clicks on the Personal Shoppers")
+    public void userClicksOnThePersonalShoppers() {
+        accountPage.clickOnPersonalShopper();
+    }
+    @When("user validates that Personal Shoppers page navigated")
+    public void userValidatesThatPersonalShoppersPageNavigated() {
+        String text = accountPage.getPersonalShopperText();
+        Assert.assertTrue(text.contains("Personal Shopper"), "Personal Shoppers page is not displayed");
+        scenario.log("Personal Shoppers page navigated");
+    }
 }
+

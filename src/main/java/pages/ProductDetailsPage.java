@@ -3,6 +3,7 @@ package pages;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.NoSuchElementException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.PageFactory;
@@ -10,35 +11,57 @@ import org.openqa.selenium.support.PageFactory;
 public class ProductDetailsPage extends BasePage {
 
     @AndroidFindBy(accessibility = "DELIVERY DETAILS")
+    @iOSXCUITFindBy(accessibility = "DELIVERY DETAILS")
     private WebElement deliveryDetails;
-    @AndroidFindBy(accessibility = "VIEW ALL")
-    private WebElement viewAll;
-    @AndroidFindBy(accessibility = "Offers")
+
+    @AndroidFindBy(accessibility = "OFFERS")
+    @iOSXCUITFindBy(accessibility = "OFFERS")
     private WebElement offers;
+
     @AndroidFindBy(accessibility = "PRODUCT HIGHLIGHTS")
+    @iOSXCUITFindBy(accessibility = "PRODUCT HIGHLIGHTS")
     private WebElement highlights;
+
     @AndroidFindBy(accessibility = "Similar Products")
+    @iOSXCUITFindBy(accessibility = "Similar Products")
     private WebElement similarProducts;
+
     @AndroidFindBy(accessibility = "Recommended for You!")
+    @iOSXCUITFindBy(accessibility = "Recommended for You!")
     private WebElement recommendedForYou;
-    @AndroidFindBy(xpath = "(//android.view.View//android.view.View//android.view.View[2])[3]")
-    private WebElement mSize;
+
     @AndroidFindBy(xpath = "(//android.widget.EditText)[1]")
+    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeOther//XCUIElementTypeTextField)[1]")
     private WebElement pinCodeBox;
+
     @AndroidFindBy(accessibility = "Check")
+    @iOSXCUITFindBy(accessibility = "Check")
     private WebElement check;
+
     @AndroidFindBy(accessibility = "ADDITIONAL DETAILS")
+    @iOSXCUITFindBy(accessibility = "ADDITIONAL DETAILS")
     private WebElement additionalDetails;
+
     @AndroidFindBy(accessibility = "Please select the size variant")
+    @iOSXCUITFindBy(accessibility = "Please select the size variant")
     private WebElement sizeVariantSelectMessage;
+
     @AndroidFindBy(accessibility = "Please enter a valid pincode")
+    @iOSXCUITFindBy(accessibility = "Please enter a valid pincode")
     private WebElement pinCodeInput;
+
     @AndroidFindBy(xpath = "//android.widget.ImageView[contains(@content-desc,'Estimated Delivery by')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeImage[contains(@name,'Estimated Delivery by')]")
     private WebElement estimatedDeliveryBy;
+
     @AndroidFindBy(accessibility = "Add To Bag")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeButton[@name='Add To Bag']")
     private WebElement addToBag;
+
     @AndroidFindBy(accessibility = "Go To Bag")
+    @iOSXCUITFindBy(accessibility = "Go To Bag")
     private WebElement goToBag;
+
     @AndroidFindBy(xpath = "(//android.view.View//android.widget.ImageView)[12]")
     private WebElement wishlist;
 
@@ -55,17 +78,12 @@ public class ProductDetailsPage extends BasePage {
             scroll("DOWN");
             waitForVisibility(deliveryDetails);
         }
-        return deliveryDetails.getAttribute("content-desc");
-    }
-
-    public void clickViewAll() {
-        waitForVisibility(viewAll);
-        click(viewAll);
+        return getAttribute(deliveryDetails);
     }
 
     public String getOffersText() {
         waitForVisibility(offers);
-        return offers.getAttribute("content-desc");
+        return getAttribute(offers);
     }
 
     public String getProductHighlightsText() {
@@ -75,14 +93,14 @@ public class ProductDetailsPage extends BasePage {
             scroll("DOWN");
             waitForVisibility(highlights);
         }
-        return highlights.getAttribute("content-desc");
+        return getAttribute(highlights);
     }
 
     public String getSimilarProductsText() {
         for (int i = 0; i < 5; i++) {
             try {
                 waitForVisibility(similarProducts);
-                return similarProducts.getAttribute("content-desc");
+                return getAttribute(similarProducts);
             } catch (Exception e) {
                 scroll("DOWN");
             }
@@ -94,23 +112,12 @@ public class ProductDetailsPage extends BasePage {
         for (int i = 0; i < 5; i++) {
             try {
                 waitForVisibility(recommendedForYou);
-                return recommendedForYou.getAttribute("content-desc");
+                return getAttribute( recommendedForYou);
             } catch (Exception e) {
                 scroll("DOWN");
             }
         }
         throw new NoSuchElementException("Recommend for you Products element not found after scrolling");
-    }
-
-    public void selectMSize() {
-        try {
-            waitForVisibility(mSize);
-            click(mSize);
-        } catch (Exception e) {
-            scroll("DOWN");
-            waitForVisibility(mSize);
-            safeClick(mSize);
-        }
     }
 
     public void enterPinCode(String pinCode) {
@@ -143,17 +150,17 @@ public class ProductDetailsPage extends BasePage {
 
     public String getSelectSizeErrorMessage() {
        waitForVisibility(sizeVariantSelectMessage);
-       return sizeVariantSelectMessage.getAttribute("content-desc");
+       return getAttribute(sizeVariantSelectMessage);
     }
 
     public String getSelectInvalidErrorMessage() {
         waitForVisibility(pinCodeInput);
-        return pinCodeInput.getAttribute("content-desc");
+        return getAttribute(pinCodeInput);
     }
 
     public String getEstimatedDeliveryByText() {
         waitForVisibility(estimatedDeliveryBy);
-        return estimatedDeliveryBy.getAttribute("content-desc");
+        return getAttribute(estimatedDeliveryBy);
     }
 
     public void clickOnAddToBag() {

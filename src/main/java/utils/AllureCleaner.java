@@ -8,7 +8,7 @@ public class AllureCleaner {
 
     public static void clean() {
         try {
-            Path path = Paths.get("allure-results");
+            Path path = AllurePaths.resultsDir();
 
             if (Files.exists(path)) {
                 Files.walk(path)
@@ -17,7 +17,8 @@ public class AllureCleaner {
                         .forEach(File::delete);
             }
 
-            System.out.println("Allure results cleaned successfully");
+            Files.createDirectories(path);
+            System.out.println("Allure results cleaned successfully: " + path.toAbsolutePath());
 
         } catch (Exception e) {
             System.out.println("Failed to clean Allure results: " + e.getMessage());

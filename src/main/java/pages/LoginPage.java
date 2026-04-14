@@ -2,7 +2,6 @@ package pages;
 
 import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
-import io.appium.java_client.android.AndroidDriver;
 import io.appium.java_client.ios.IOSDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
@@ -57,6 +56,10 @@ public class LoginPage extends BasePage {
     @AndroidFindBy(accessibility = "Account, Tab 5 of 5")
     @iOSXCUITFindBy(accessibility = "Account")
     private WebElement accountButton;
+
+    @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'Please enter a valid mobile number')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[contains(@name,'Please enter a valid mobile number')]")
+    private  WebElement invalidMobileNumber;
 
     public LoginPage(AppiumDriver driver) {
         super(driver);
@@ -117,6 +120,11 @@ public class LoginPage extends BasePage {
         return getAttribute(resendOtpMessage);
     }
 
+    public String getInvalidMobileNumberMessage() {
+        waitForVisibility(invalidMobileNumber);
+        return getAttribute(invalidMobileNumber);
+    }
+
     public boolean isLoggedIn() {
         try {
             waitForVisibility(accountButton);
@@ -140,7 +148,7 @@ public class LoginPage extends BasePage {
     }
 
     // ---------- New Default PIN Method (Cross-platform Safe) ----------
-    public void enterPinOneToSix() {
+    public void enterPinOneToSix() throws InterruptedException {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         String platformName = driver.getCapabilities().getCapability("platformName").toString();
 
@@ -158,6 +166,7 @@ public class LoginPage extends BasePage {
             otpField.sendKeys("123456");
 
         } else if (platformName.equalsIgnoreCase("iOS")) {
+            Thread.sleep(2000);
             // iOS remains the same, but always find inside the loop to avoid Stale exceptions
             for (int i = 1; i <= 6; i++) {
                 wait.until(ExpectedConditions.elementToBeClickable(

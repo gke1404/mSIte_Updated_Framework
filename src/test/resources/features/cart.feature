@@ -1,6 +1,7 @@
 Feature: Verify the Cart Module in the Application
 
   Background:
+    Given user clicks on the Account
     When user clicks on the Login button
     And user enters the mobile number
     And user clicks on the Continue button
@@ -10,7 +11,7 @@ Feature: Verify the Cart Module in the Application
     And user clicks on the Home button
 
   @regression
-  Scenario: Validate navigation of the “Cart” page
+  Scenario: Validate navigation of the “Cart” page from Home
     When user clicks on the Cart button
     Then user validates that cart page navigation
 
@@ -84,7 +85,7 @@ Feature: Verify the Cart Module in the Application
     And user validates price details is displaying
 
   @regression
-  Scenario: Verify the View Price Details
+  Scenario: Verify the View Price Details in Cart Page
     When user selects the Men category
     And user selects the sub category from the men category
     Then user selects the product

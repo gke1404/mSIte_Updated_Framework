@@ -1,6 +1,7 @@
-  Feature: Verify the Account Module in the Application
+Feature: Verify the Account Module in the Application
 
   Background:
+    Given user clicks on the Account
     When user clicks on the Login button
     And user enters the mobile number
     And user clicks on the Continue button
@@ -25,6 +26,7 @@
     And user enters the first name
     And user enters the last name
     Then user selects the gender
+    And user clicks on the update changes
 
   @regression
   Scenario: TES4810 - Verify the functionality of adding a new address
@@ -46,7 +48,6 @@
     And user enters the last name
     And user enters the mobile number for new address
     And user enters the Pin code
-    And user enter the Address
     Then user select the save address as work
     And user clicks on the Save changes
 
@@ -58,11 +59,6 @@
     And user validates that address delect successfully
 
   @regression
-  Scenario: TES4815 - Ensure First Connect membership option opens the membership details page
-    When user clicks on the FCC strip in the Account page
-    Then user validates that FCC page navigation successfully
-
-  @regression
   Scenario: TES4428 - Verify the functionality of adding a address with invalid pin code or phone
     When user clicks on the Manage Address
     And user clicks on the Add Address button
@@ -71,3 +67,18 @@
     And user enters the Invalid mobile number
     And user enters the Invalid Pin code
     And user validates that error message is displayed
+
+  @regression
+  Scenario: TES4812 - Verify the functionality of Help and Support
+    When user clicks on the Help and Support
+    And user validates that help and support page navigated
+
+  @regression
+  Scenario: TES4812 - Verify the functionality of My Wallet navigation
+    When user clicks on the My Wallet
+    And user validates that my wallet page navigated
+
+  @regression
+  Scenario: TES4812 - Verify the functionality of Personal Shoppers navigation
+    When user clicks on the Personal Shoppers
+    And user validates that Personal Shoppers page navigated

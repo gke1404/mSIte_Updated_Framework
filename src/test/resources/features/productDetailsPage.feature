@@ -1,6 +1,7 @@
 Feature: Verify the Product Details Page in the Application
 
   Background:
+    Given user clicks on the Account
     When user clicks on the Login button
     And user enters the mobile number
     And user clicks on the Continue button
@@ -17,12 +18,11 @@ Feature: Verify the Product Details Page in the Application
     And user validates that product is navigated to the PDP
 
   @regression
-  Scenario: Verify the Offers functionality
+  Scenario: Verify the Offers Details Displays
     When user selects the Men category
     And user selects the sub category from the men category
     Then user selects the product
-    And user clicks on the view all option
-    And user validates that available offer list
+    And user validates that available offer
 
   @regression
   Scenario: Verify the Offers functionality

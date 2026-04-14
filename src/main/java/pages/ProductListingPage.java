@@ -3,49 +3,79 @@ package pages;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
+import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.PageFactory;
 
 public class ProductListingPage extends BasePage {
 
-    @AndroidFindBy(accessibility = "Sort By")
+    @AndroidFindBy(xpath = "//android.widget.ImageView[@content-desc='Sort By']")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeImage[@name='Sort By']")
     private WebElement sortByButton;
+
     @AndroidFindBy(accessibility = "Price Low to High")
+    @iOSXCUITFindBy(accessibility = "Price Low to High")
     private WebElement priceLowToHighButton;
+
     @AndroidFindBy(accessibility = "Price High to Low")
+    @iOSXCUITFindBy(accessibility = "Price High to Low")
     private WebElement priceHighToLowButton;
-    @AndroidFindBy(accessibility = "Filter")
+
+    @AndroidFindBy(xpath = "//android.widget.ImageView[@content-desc='Filter']")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeImage[@name='Filter']")
     private WebElement filterButton;
+
     @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'Sub-Categories')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'Sub-Categories')]")
     private WebElement subCategoriesButton;
+
     @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'T-Shirts')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='T-Shirts']")
     private WebElement tShirtsButton;
+
     @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'Apply')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'Apply')]")
     private WebElement applyFiltersButton;
+
     @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'Brands')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'Brands')]")
     private WebElement brandsButton;
+
     @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'Intune')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[contains(@name,'Intune')]")
     private WebElement intuneButton;
+
     @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'Size')]")
+    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[contains(@name,'Size')]")
     private WebElement sizeButton;
+
     @AndroidFindBy(xpath = "(//android.view.View[contains(@content-desc,'XL')])[1]")
+    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeOther[contains(@name,'XL')])[1]")
     private WebElement xlButton;
+
     @AndroidFindBy(xpath = "(//android.view.View//android.widget.ImageView[3])[2]")
+    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeOther//XCUIElementTypeImage[3])[2]")
     private WebElement wishlistImageButton;
+
     @AndroidFindBy(accessibility = "Product is added to the wishlist.")
+    @iOSXCUITFindBy(accessibility = "Product is added to the wishlist.")
     private WebElement productAddedToWishlist;
+
     @AndroidFindBy(accessibility = "Product is removed from the wishlist.")
+    @iOSXCUITFindBy(accessibility = "Product is removed from the wishlist.")
     private WebElement productRemovedFromWishlist;
+
     @AndroidFindBy(xpath = "(//android.view.View//android.view.View[2])[1]")
+    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeOther[1]//XCUIElementTypeOther[3]//XCUIElementTypeOther)[1]")
     private WebElement product;
+
     @AndroidFindBy(xpath = "(//android.view.View//android.widget.ImageView[2])[2]")
+    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeOther//XCUIElementTypeImage[2])[2]")
     private WebElement similarProductIcon;
-    @AndroidFindBy(xpath = "//android.widget.ImageView[@content-desc='Similar Products ']")
-    private WebElement similarProduct;
+
     @AndroidFindBy(accessibility = "Back To Top")
+    @iOSXCUITFindBy(accessibility = "Back To Top")
     private WebElement backToTop;
-
-
 
 
     public ProductListingPage(AppiumDriver driver) {
@@ -91,7 +121,7 @@ public class ProductListingPage extends BasePage {
 
     public String getFilterAppliedText() {
         waitForVisibility(tShirtsButton);
-        return tShirtsButton.getAttribute("content-desc");
+        return getAttribute(tShirtsButton);
     }
 
     public void  clickBrandsButton() {
@@ -123,12 +153,12 @@ public class ProductListingPage extends BasePage {
 
     public String getProductAddedToWishlistText() {
         waitForVisibility(productAddedToWishlist);
-        return productAddedToWishlist.getAttribute("content-desc");
+        return getAttribute(productAddedToWishlist);
     }
 
     public String getProductRemovedFromWishlistText() {
         waitForVisibility(productRemovedFromWishlist);
-        return productRemovedFromWishlist.getAttribute("content-desc");
+        return getAttribute(productRemovedFromWishlist);
     }
 
     public void clickTheProduct() {
@@ -140,11 +170,6 @@ public class ProductListingPage extends BasePage {
     public void clickTheSimilarProductIcon() {
         waitForVisibility(similarProductIcon);
         click(similarProductIcon);
-    }
-
-    public String getSimilarProductText() {
-        waitForVisibility(similarProduct);
-        return similarProduct.getAttribute("content-desc");
     }
 
     public void clickTheBackToTop() {
