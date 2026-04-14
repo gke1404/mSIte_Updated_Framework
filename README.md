@@ -7,15 +7,17 @@ designed for Android (Hybrid/mSite) testing with advanced reporting and environm
 
 ## 🏗 Architecture Overview
 
-This framework follows a clean layered architecture:
+This framework follows the repository's actual execution structure:
 
-CI / Maven  
-→ Cucumber BDD  
+Maven / TestNG Runner  
+→ Cucumber Feature Files  
 → Step Definitions  
+→ Hooks / TestContext  
 → Page Object Model  
 → BasePage Utilities  
-→ DriverManager (Appium)  
-→ Android Device  
+→ DriverManager  
+→ Appium Server  
+→ Android / iOS Device  
 
 ---
 
@@ -82,15 +84,15 @@ src
 ### 📱 Android Device
 
 ```bash
-mvn clean test \
--ea \
--DcredsFilePath="src/test/resources/credentials/creds.properties" \
--DdeviceName="14081JEC202036" \
--DexecutionMode=local \
--DplatformName=Android \
--Denv=PROD \
--DthreadCount=1 \
--Dcucumber.filter.tags=@login
+mvn clean test
+-ea
+-DcredsFilePath="src/test/resources/credentials/creds.properties"
+-DdeviceName=deviceName
+-DexecutionMode=local
+-DplatformName=Android
+-Denv=PROD
+-DthreadCount=1
+-Dcucumber.filter.tags=tags
 ```
 
 ---
@@ -98,16 +100,16 @@ mvn clean test \
 ### 🍎 iOS Device
 
 ```bash
-mvn clean test \
--ea \
--DcredsFilePath="src/test/resources/credentials/creds.properties" \
--DdeviceName="iPhone 12" \
--DdeviceUDID="00008101-000415611A88801E" \
--DexecutionMode=local \
--DplatformName=iOS \
--Denv=PROD \
--DthreadCount=1 \
--Dcucumber.filter.tags=@regression
+mvn clean test
+-ea
+-DcredsFilePath="src/test/resources/credentials/creds.properties"
+-DdeviceName=deviceName
+-DdeviceUDID=deviceUDID
+-DexecutionMode=local
+-DplatformName=iOS
+-Denv=PROD
+-DthreadCount=1
+-Dcucumber.filter.tags=tags
 ```
 
 
@@ -126,7 +128,7 @@ mvn clean test \
 After execution:
 
 ```
-allure serve allure-results
+allure serve target/allure-results
 ```
 
 Includes:
@@ -134,18 +136,6 @@ Includes:
 - OS Version
 - Failure Screenshots
 - Category Classification
-
----
-
-## 📱 Mobile Capabilities
-
-- Android Hybrid Testing
-- UiAutomator2
-- Auto Permissions
-- Window Animation Disabled
-- ChromeDriver support
-- W3C Swipe & Tap gestures
-- Multi-tab cleanup support
 
 ---
 
@@ -183,102 +173,69 @@ Framework supports:
 
 ---
 
-**Architecture**
+**Framework Architecture**
 
+```text
+┌────────────────────────────────────────────────────────────┐
+│                  Maven / TestNG Runner                    │
+│  mvn clean test | tags | env | platform | device inputs   │
+└──────────────────────────────┬─────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────┐
+│                Cucumber Feature Files Layer               │
+│   login.feature | cart.feature | checkout.feature etc.    │
+└──────────────────────────────┬─────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────┐
+│                Step Definitions Layer                     │
+│  LoginSteps | CartPageSteps | CheckoutSteps | PLP | PDP   │
+└──────────────────────────────┬─────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────┐
+│              Hooks + TestContext Management               │
+│ setup | teardown | screenshots | config | creds | reports │
+└──────────────────────────────┬─────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────┐
+│                   Page Object Layer                       │
+│ LoginPage | HomePage | AccountPage | CartPage | Wishlist  │
+└──────────────────────────────┬─────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────┐
+│                   BasePage Utility Layer                  │
+│ waits | safeClick | scroll | sendKeys | gestures | checks │
+└──────────────────────────────┬─────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────┐
+│                  DriverManager Layer                      │
+│ AndroidDriver / IOSDriver | capabilities | session setup  │
+└──────────────────────────────┬─────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────┐
+│                     Appium Server                         │
+│                    http://localhost:4723                  │
+└──────────────────────────────┬─────────────────────────────┘
+                               │
+                               ▼
+┌────────────────────────────────────────────────────────────┐
+│                Mobile Device / Application                │
+│      Android (UiAutomator2) / iOS (XCUITest) sessions     │
+└────────────────────────────────────────────────────────────┘
 ```
-┌──────────────────────────────────────────────┐
-│           CI / Maven Layer                  │
-│ Runtime Params | Tags | Device | Env        │
-└──────────────────────────────────────────────┘
-                      │
-                      ▼
-┌──────────────────────────────────────────────┐
-│        Cucumber Feature Files (BDD)         │
-└──────────────────────────────────────────────┘
-                      │
-                      ▼
-┌──────────────────────────────────────────────┐
-│      Step Definitions (Business Layer)      │
-└──────────────────────────────────────────────┘
-                      │
-                      ▼
-┌──────────────────────────────────────────────┐
-│        Page Layer (Mobile POM)              │
-│ LoginPage | HomePage | CartPage             │
-└──────────────────────────────────────────────┘
-                      │
-                      ▼
-┌──────────────────────────────────────────────┐
-│       BasePage (Gesture Abstraction)        │
-│ Swipe | Tap | Scroll | SafeClick | Waits    │
-└──────────────────────────────────────────────┘
-                      │
-                      ▼
-┌──────────────────────────────────────────────┐
-│        DriverManager (Appium Layer)         │
-│ Capabilities | UiAutomator2 | Local/Grid    │
-└──────────────────────────────────────────────┘
-                      │
-                      ▼
-┌──────────────────────────────────────────────┐
-│        Android Device / Emulator            │
-└──────────────────────────────────────────────┘
-```
 
-**High-Level Architecture**
+**High-Level Framework Flow**
 
-1. Feature Files (BDD Layer)
-        ↓
-2. Step Definitions
-        ↓
-3. Page Objects
-        ↓
-4. BasePage (Reusable Mobile Actions)
-        ↓
-5. DriverManager (Session Control)
-        ↓
-6. Appium Server
-        ↓
-7. Mobile Device (Android / iOS)
-
-                    ┌─────────────────────────────┐
-                    │      Feature Files (BDD)     │
-                    │   Gherkin Scenarios (.feature)
-                    └──────────────┬──────────────┘
-                                   │
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │     Step Definitions Layer   │
-                    │  (Cucumber + TestNG Binding) │
-                    └──────────────┬──────────────┘
-                                   │
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │        Page Object Layer     │
-                    │  LoginPage, AccountPage etc  │
-                    └──────────────┬──────────────┘
-                                   │
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │        BasePage Layer        │
-                    │  Reusable Mobile Utilities   │
-                    │  (Scroll, Swipe, SafeClick)  │
-                    └──────────────┬──────────────┘
-                                   │
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │        DriverManager         │
-                    │ Dynamic Capabilities (iOS/Android)
-                    └──────────────┬──────────────┘
-                                   │
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │        Appium Server         │
-                    └──────────────┬──────────────┘
-                                   │
-                                   ▼
-                    ┌─────────────────────────────┐
-                    │     Mobile Device Layer      │
-                    │   Android (UiAutomator2)     │
-                    │   iOS (XCUITest)             │
-                    └─────────────────────────────┘
+1. `TestRunner` starts Cucumber execution from Maven/TestNG.
+2. Feature files map scenarios to step definition methods.
+3. Hooks initialize `ConfigLoader`, `CredsLoader`, `TestContext`, and driver setup.
+4. Step definitions call page objects for business actions.
+5. Page objects inherit shared actions from `BasePage`.
+6. `DriverManager` creates Android or iOS Appium sessions.
+7. Reports, screenshots, and teardown are handled after scenario execution.
