@@ -246,7 +246,6 @@ public class AccountPage extends BasePage {
     }
 
     public void clickOnHelp() {
-        waitForVisibility(help);
         clickElementWithScroll(help);
     }
 
@@ -266,7 +265,6 @@ public class AccountPage extends BasePage {
     }
 
     public void clickOnPersonalShopper() {
-        waitForVisibility(personalShopper);
         clickElementWithScroll(personalShopper);
     }
 

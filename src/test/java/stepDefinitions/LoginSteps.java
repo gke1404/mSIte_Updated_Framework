@@ -40,7 +40,7 @@ public class LoginSteps {
        loginPage.clickOnContinueButton();
     }
     @Then("user enters the OTP")
-    public void userEntersTheOTP() {
+    public void userEntersTheOTP() throws InterruptedException {
         loginPage.enterPinOneToSix();
     }
     @Then("user validates that login successfully")
@@ -77,7 +77,7 @@ public class LoginSteps {
         scenario.log("Entered mobile number: " + mobileNumber);
     }
     @Then("user enters the Invalid OTP")
-    public void userEntersTheInvalidOTP() {
+    public void userEntersTheInvalidOTP() throws InterruptedException {
         loginPage.enterPinOneToSix();
     }
     @Then("user validates that Invalid OTP message is displayed")

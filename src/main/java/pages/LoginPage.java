@@ -152,7 +152,7 @@ public class LoginPage extends BasePage {
     }
 
     // ---------- New Default PIN Method (Cross-platform Safe) ----------
-    public void enterPinOneToSix() {
+    public void enterPinOneToSix() throws InterruptedException {
         WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
         String platformName = driver.getCapabilities().getCapability("platformName").toString();
 
@@ -169,7 +169,7 @@ public class LoginPage extends BasePage {
             otpField.sendKeys("123456");
 
         } else if (platformName.equalsIgnoreCase("iOS")) {
-
+            Thread.sleep(2000);
             // iOS remains the same, but always find inside the loop to avoid Stale exceptions
             for (int i = 1; i <= 6; i++) {
                 wait.until(ExpectedConditions.elementToBeClickable(

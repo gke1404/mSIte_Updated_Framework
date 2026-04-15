@@ -1,0 +1,1 @@
+user validates that FCC page navigation successfully
