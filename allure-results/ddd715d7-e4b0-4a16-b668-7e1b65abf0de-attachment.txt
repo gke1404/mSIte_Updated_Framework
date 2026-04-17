@@ -1,1 +1,0 @@
-Error Message is Displayed: Please select the size variant
