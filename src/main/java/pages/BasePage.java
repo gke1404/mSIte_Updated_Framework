@@ -1,20 +1,21 @@
 package pages;
 
+
+import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.PerformsTouchActions;
 import io.appium.java_client.TouchAction;
-import io.appium.java_client.android.AndroidDriver;
-import io.appium.java_client.android.nativekey.AndroidKey;
-import io.appium.java_client.android.nativekey.KeyEvent;
-import io.appium.java_client.ios.IOSDriver;
-import io.appium.java_client.touch.offset.ElementOption;
+import io.appium.java_client.touch.WaitOptions;
+import io.appium.java_client.touch.offset.PointOption;
+import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.*;
-import org.openqa.selenium.interactions.Actions;
 import org.openqa.selenium.interactions.PointerInput;
 import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.io.File;
+import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
 import java.util.*;
@@ -24,59 +25,22 @@ public class BasePage {
     protected AppiumDriver driver;
     protected WebDriverWait wait;
 
-
     public BasePage(AppiumDriver driver) {
         this.driver = driver;
-        wait = new WebDriverWait(driver, Duration.ofSeconds(30));
-    }
-
-    public void clickUsingActions(WebElement locator) {
-        new Actions(driver).moveToElement(locator).click().perform();
+        wait = new WebDriverWait(driver, Duration.ofSeconds(20));
     }
 
     public void waitForVisibility(WebElement element) {
         wait.until(ExpectedConditions.visibilityOf(element));
     }
 
-    public void closeKeyboardBeforeNextField() {
-        try {
-            if (driver instanceof IOSDriver) {
-                ((IOSDriver) driver).executeScript("mobile: hideKeyboard", Map.of());
-            } else if (driver instanceof AndroidDriver) {
-                driver.navigate().back();
-            }
-        } catch (Exception ignored) {
-        }
-    }
-
     public void waitForStaleness(WebElement element) {
         wait.until(ExpectedConditions.stalenessOf(element));
     }
 
-    public WebElement waitForVisibility(By element) {
+    public  WebElement waitForVisibility(By element) {
         wait.until(ExpectedConditions.visibilityOfElementLocated(element));
         return null;
-    }
-
-    public void waitForClickable(WebElement element) {
-        wait.until(ExpectedConditions.elementToBeClickable(element));
-    }
-
-    public void safeClick(WebElement element) {
-        try {
-            element.click();
-        } catch (Exception e) {
-            if (driver instanceof IOSDriver) {
-                String elementId = element.getAttribute("elementId");
-                driver.executeScript("mobile: tap", Map.of(
-                        "elementId", elementId
-                ));
-            } else {
-                new TouchAction<>((PerformsTouchActions) driver)
-                        .tap(ElementOption.element(element))
-                        .perform();
-            }
-        }
     }
 
     public boolean elementExistOrNot(By element) {
@@ -123,88 +87,89 @@ public class BasePage {
         element.click();
     }
 
+    public String getText(By element) {
+        waitForVisibility(element);
+        return driver.findElement(element).getText();
+    }
+
     public String getAttribute(By element, String attribute) {
         WebElement ele = (WebElement) driver.findElement(element);
         waitForVisibility(ele);
         return ele.getAttribute(attribute);
     }
 
-    public String getAttribute(WebElement element) {
+    public String getAttribute(WebElement element, String attribute) {
+        waitForVisibility(element);
+        return element.getAttribute(attribute);
+    }
+
+    public void swipeScreenUp() {
+        PointOption pointOptionStart, pointOptionEnd;
+        Dimension dims = driver.manage().window().getSize();
+        pointOptionStart = PointOption.point(dims.width / 2, dims.height / 2);
+        pointOptionEnd = PointOption.point(dims.width / 2, (dims.height / 2) - 100);
         try {
-            if (driver instanceof AndroidDriver) {
-                return element.getAttribute("content-desc");
-
-            } else if (driver instanceof IOSDriver) {
-
-                String label = element.getAttribute("label");
-                if (label != null && !label.isEmpty()) {
-                    return label;
-                }
-
-                String name = element.getAttribute("name");
-                if (name != null && !name.isEmpty()) {
-                    return name;
-                }
-
-                String value = element.getAttribute("value");
-                if (value != null && !value.isEmpty()) {
-                    return value;
-                }
-
-                throw new RuntimeException("No readable iOS attribute found");
-
-            } else {
-                throw new RuntimeException("Unsupported driver type");
-            }
-
+            new TouchAction((PerformsTouchActions) driver).press(pointOptionStart).waitAction(WaitOptions.waitOptions(Duration.ofMillis(200)))
+                    .moveTo(pointOptionEnd).release().perform();
         } catch (Exception e) {
-            throw new RuntimeException("Failed to fetch element text: " + e);
+            System.err.println("swipeScreen(): TouchAction FAILED\n" + e.getMessage());
+            return;
         }
     }
 
-    public void scrollToElement(WebElement locator) {
-        if (driver instanceof IOSDriver) {
-            driver.executeScript("mobile: scroll", Map.of(
-                    "direction", "down"
-            ));
-        } else {
-            scroll("DOWN");
-        }
+    public void clickOnTextButton(String button) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[contains(text(),'" + button + "')]")));
+        click(By.xpath("//*[contains(text(),'" + button + "')]"));
     }
 
-    public boolean isElementPresent(WebElement locator, int timeout) {
+    public void swipeScreen(Direction dir) {
+        final int ANIMATION_TIME = 200;
+        final int PRESS_TIME = 200;
+        int edgeBorder = 10;
+        PointOption pointOptionStart, pointOptionEnd;
+        Dimension dims = driver.manage().window().getSize();
+        pointOptionStart = PointOption.point(dims.width / 2, dims.height / 2);
+
+        switch (dir) {
+            case DOWN:
+                pointOptionEnd = PointOption.point(dims.width / 2, dims.height - edgeBorder);
+                break;
+            case UP:
+                pointOptionEnd = PointOption.point(dims.width / 2, edgeBorder);
+                break;
+            case LEFT:
+                pointOptionEnd = PointOption.point(edgeBorder, dims.height / 2);
+                break;
+            case RIGHT:
+                pointOptionEnd = PointOption.point(dims.width - edgeBorder, dims.height / 2);
+                break;
+            default:
+                throw new IllegalArgumentException("swipeScreen(): dir: '" + dir + "' NOT supported");
+        }
+
         try {
-            wait.until(ExpectedConditions.visibilityOf(locator));
-            return true;
+            new TouchAction((PerformsTouchActions) driver).press(pointOptionStart)
+                    .waitAction(WaitOptions.waitOptions(Duration.ofMillis(PRESS_TIME))).moveTo(pointOptionEnd).release()
+                    .perform();
         } catch (Exception e) {
-            return false;
+            System.err.println("swipeScreen(): TouchAction FAILED\n" + e.getMessage());
+            return;
         }
-    }
 
-    public String getReadableElementName(WebElement locator) {
         try {
-
-            if (driver instanceof AndroidDriver) {
-                String contentDesc = locator.getAttribute("content-desc");
-                return contentDesc != null && !contentDesc.isEmpty()
-                        ? contentDesc
-                        : locator.getText();
-            } else {
-                String name = locator.getAttribute("name");
-                if (name != null && !name.isEmpty()) {
-                    return name;
-                }
-                String label = locator.getAttribute("label");
-                return label != null && !label.isEmpty()
-                        ? label
-                        : locator.getText();
-            }
-
-        } catch (Exception e) {
-            return locator.toString(); // fallback
+            Thread.sleep(ANIMATION_TIME);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         }
     }
 
+    public enum Direction {
+        UP, DOWN, LEFT, RIGHT;
+    }
+
+    public void clickOnDeviceBackButton() {
+        driver.navigate().back();
+    }
 
     public boolean isElementDisplayed(By element) {
         try {
@@ -225,53 +190,6 @@ public class BasePage {
 //        return true;
     }
 
-    public static <T> T getNestedValue(Map map, String... keys) {
-        Object value = map;
-        for (String key : keys) {
-            value = ((Map) value).get(key);
-        }
-        return (T) value;
-    }
-
-    public String generateDate(String dateFormat, int dateDiff) {
-        Date dt = new Date();
-        Calendar c = Calendar.getInstance();
-        c.setTime(dt);
-        c.add(Calendar.DATE, dateDiff);
-        dt = c.getTime();
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(dateFormat);
-        String date = simpleDateFormat.format(dt);
-        return date;
-    }
-
-    public String generateTimeInUtc(String timeFormat, int timeDiff) {
-        SimpleDateFormat simpleDateFormat = new SimpleDateFormat(timeFormat);
-        simpleDateFormat.setTimeZone(TimeZone.getTimeZone("UTC"));
-        Calendar cal = Calendar.getInstance();
-        cal.add(Calendar.MINUTE, timeDiff);
-        String date = simpleDateFormat.format(cal.getTime());
-        return date;
-    }
-
-    public boolean isElementPresentWithText(String elementText) {
-        return isElementDisplayed(By.xpath("//*[contains(@text,'" + elementText + "')]"));
-    }
-
-    public static String getInputFieldText(WebElement inputField) {
-        try {
-            if (inputField != null) {
-                String text = inputField.getAttribute("text");
-                return text != null ? text.trim() : "";
-            } else {
-                System.out.println("Input field element is null.");
-                return "";
-            }
-        } catch (Exception e) {
-            System.out.println("An error occurred while fetching the input field text: " + e.getMessage());
-            e.printStackTrace();
-            return "";
-        }
-    }
 
 
     public void scroll(String direction) {
@@ -300,46 +218,37 @@ public class BasePage {
     }
 
     public void swipe(String direction) {
-
         int screenHeight = driver.manage().window().getSize().getHeight();
         int screenWidth = driver.manage().window().getSize().getWidth();
 
         int startX = 0, startY = 0, endX = 0, endY = 0;
 
         switch (direction) {
-
             case "UP":
-                startX = (int) (screenWidth * 0.15);   //LEFT SIDE
-                startY = (int) (screenHeight * 0.8);
-                endX = startX;
-                endY = (int) (screenHeight * 0.2);
+                startX = screenWidth / 2;
+                startY = (int) (screenHeight * 0.8); // Start at 80% of the screen height
+                endY = (int) (screenHeight * 0.2);   // End at 20% of the screen height
                 break;
-
             case "DOWN":
-                startX = (int) (screenWidth * 0.15);   //LEFT SIDE
-                startY = (int) (screenHeight * 0.2);
-                endX = startX;
-                endY = (int) (screenHeight * 0.8);
+                startX = screenWidth / 2;
+                startY = (int) (screenHeight * 0.2); // Start at 20% of the screen height
+                endY = (int) (screenHeight * 0.8);   // End at 80% of the screen height
                 break;
-
             case "LEFT":
-                startX = (int) (screenWidth * 0.8);
-                startY = screenHeight / 2;
-                endX = (int) (screenWidth * 0.2);
-                endY = startY;
+                startX = (int) (screenWidth * 0.8); // Start at 80% of the screen width
+                startY = screenHeight / 2;          // Start in the middle of the screen height
+                endX = (int) (screenWidth * 0.2);   // End at 20% of the screen width
                 break;
-
             case "RIGHT":
-                startX = (int) (screenWidth * 0.2);
-                startY = screenHeight / 2;
-                endX = (int) (screenWidth * 0.8);
-                endY = startY;
+                startX = (int) (screenWidth * 0.2); // Start at 20% of the screen width
+                startY = screenHeight / 2;          // Start in the middle of the screen height
+                endX = (int) (screenWidth * 0.8);   // End at 80% of the screen width
                 break;
-
             default:
                 throw new IllegalArgumentException("Invalid direction: " + direction);
         }
 
+        // Perform the swipe action using the helper method
         performSwipe(startX, startY, endX, endY);
     }
 
@@ -356,98 +265,60 @@ public class BasePage {
         driver.perform(Arrays.asList(swipe));
     }
 
-    public void clickElementWithScroll(WebElement element) {
-        int maxScrollAttempts = 5;
-        int attempt = 0;
+    public void captureScreenshot(String screenshotName) throws IOException {
+        if (driver instanceof TakesScreenshot) {
 
-        while (attempt < maxScrollAttempts) {
+            File sourcePath = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
+
+            String timestamp = new SimpleDateFormat("yyyy-MM-dd_HH-mm-ss").format(new Date());
+            String fileName = screenshotName + "_" + timestamp + ".png";
+
+            File destinationPath = new File("src/test/resources/ScreenShot/" + fileName);
+            FileUtils.copyFile(sourcePath, destinationPath);
+
+            System.out.println("Screenshot saved at: " + destinationPath.getAbsolutePath());
+        }
+    }
+
+    public void adjustQuantity(int times, boolean increaseChoice) throws InterruptedException {
+        String increaseQuantity = "new UiSelector().className(\"android.widget.ImageView\").instance(5)";
+        String decreaseQuantity = "new UiSelector().className(\"android.widget.ImageView\").instance(4)";
+
+        WebElement increase = driver.findElement(AppiumBy.androidUIAutomator(increaseQuantity));
+        WebElement decrease = driver.findElement(AppiumBy.androidUIAutomator(decreaseQuantity));
+
+        for (int i = 0; i < times; i++) {
+            if (increaseChoice) {
+                // If the user chooses to increase
+                Thread.sleep(1000);
+                increase.click();
+                System.out.println("Quantity Increased");
+            } else {
+                // If the user chooses to decrease
+                Thread.sleep(1000);
+                decrease.click();
+                System.out.println("Quantity Decreased");
+            }
+        }
+    }
+
+    public void clickElementWithScroll(By element) {
+        boolean found = false;
+        while (!found) {
             try {
-                waitForVisibility(element);
-                element.click();
-                return;
+                click(element);// Attempt to click the element
+                found = true;    // If successful, set found to true
             } catch (Exception e) {
+                // Scroll down and continue searching if element is not found
                 scroll("DOWN");
-                attempt++;
-                try {
-                    Thread.sleep(200);
-                } catch (InterruptedException ex) {
-                    Thread.currentThread().interrupt();
-                    throw new RuntimeException("Thread interrupted while scrolling", ex);
-                }
             }
-        }
-        throw new RuntimeException("Unable to click element after scrolling " + maxScrollAttempts + " times");
-    }
-
-    public void scrollToElementAndFocus(WebElement element) {
-        int maxScrollAttempts = 6;
-
-        for (int attempt = 0; attempt < maxScrollAttempts; attempt++) {
-            try {
-                if (isElementReachableAboveKeyboard(element)) {
-                    safeClick(element);
-                    return;
-                }
-            } catch (Exception ignored) {
-            }
-
-            scrollUpInVisibleArea();
-            pauseAfterScroll();
-        }
-        throw new RuntimeException("Unable to focus element after scrolling " + maxScrollAttempts + " times");
-    }
-
-    private boolean isElementReachableAboveKeyboard(WebElement element) {
-        if (!element.isDisplayed()) {
-            return false;
-        }
-
-        int screenHeight = driver.manage().window().getSize().getHeight();
-        int safeBottomY = (int) (screenHeight * 0.60);
-        Rectangle rect = element.getRect();
-        int elementCenterY = rect.getY() + rect.getHeight() / 2;
-
-        return elementCenterY > 0 && elementCenterY <= safeBottomY;
-    }
-
-    private void scrollUpInVisibleArea() {
-        Dimension size = driver.manage().window().getSize();
-        int centerX = size.width / 2;
-        int startY = (int) (size.height * 0.55);
-        int endY = (int) (size.height * 0.22);
-
-        if (driver instanceof IOSDriver) {
-            Map<String, Object> swipeParams = new HashMap<>();
-            swipeParams.put("duration", 0.2);
-            swipeParams.put("fromX", centerX);
-            swipeParams.put("fromY", startY);
-            swipeParams.put("toX", centerX);
-            swipeParams.put("toY", endY);
-            driver.executeScript("mobile: dragFromToForDuration", swipeParams);
-            return;
-        }
-
-        performSwipe(centerX, startY, centerX, endY);
-    }
-
-    private void pauseAfterScroll() {
-        try {
-            Thread.sleep(300);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new RuntimeException("Thread interrupted while waiting after scroll", e);
         }
     }
 
     public void tapElement(WebElement element) {
 
-        if (!element.isDisplayed()) {
-            throw new RuntimeException("Element is not visible for tapping");
-        }
-        Rectangle rect = element.getRect();
-
-        int centerX = rect.getX() + rect.getWidth() / 2;
-        int centerY = rect.getY() + rect.getHeight() / 2;
+        int centerX = element.getRect().getX() + (element.getRect().getWidth() / 2);
+        int centerY = element.getRect().getY() + (element.getRect().getHeight() / 2);
 
         performTap(centerX, centerY);
     }
@@ -463,52 +334,37 @@ public class BasePage {
         driver.perform(Collections.singletonList(tap));
     }
 
-    public String getDisplayedText(WebElement element) {
-        String text = element.getAttribute("content-desc");
-        if (text == null || text.isEmpty()) {
-            text = element.getText();
+    public boolean isElementPresent(By locatorKey) {
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
+        try {
+            driver.findElement(locatorKey);
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+            return true;
+        } catch (org.openqa.selenium.NoSuchElementException e) {
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(20));
+            return false;
         }
-        return text;
+    }
+    public void waitForOverlayToDisappear() {
+        try {
+            List<By> overlays = Arrays.asList(
+                    By.cssSelector("div.bg-transparent"),
+                    By.cssSelector("div.flex.gap-3.bg-neutral-100.p-4"),
+                    By.cssSelector("div[role='dialog']"),
+                    By.cssSelector(".loader, .loading, .spinner")
+            );
+
+            for (By overlay : overlays) {
+                wait.until(ExpectedConditions.invisibilityOfElementLocated(overlay));
+            }
+        } catch (Exception ignored) {
+        }
     }
 
-    public void submitKeyboardAndroid() {
-
-        Map<String, Object> params = new HashMap<>();
-        params.put("action", "search"); // or "done"
-
-        driver.executeScript("mobile: performEditorAction", params);
-    }
-
-    public void scrollLeftPanelDownSafe() {
-
-        Dimension size = driver.manage().window().getSize();
-
-        int x = (int) (size.width * 0.25);   //LEFT panel X (safe)
-
-        // 👇 Avoid header & footer
-        int startY = (int) (size.height * 0.55);  // ABOVE footer
-        int endY   = (int) (size.height * 0.50);  // BELOW header
-
-        PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
-        Sequence swipe = new Sequence(finger, 1);
-
-        swipe.addAction(finger.createPointerMove(
-                Duration.ZERO,
-                PointerInput.Origin.viewport(),
-                x, startY));
-
-        swipe.addAction(finger.createPointerDown(
-                PointerInput.MouseButton.LEFT.asArg()));
-
-        swipe.addAction(finger.createPointerMove(
-                Duration.ofMillis(600),
-                PointerInput.Origin.viewport(),
-                x, endY));
-
-        swipe.addAction(finger.createPointerUp(
-                PointerInput.MouseButton.LEFT.asArg()));
-
-        driver.perform(Collections.singletonList(swipe));
+    public void clickJsUsingBy(By loc) {
+        JavascriptExecutor executor = (JavascriptExecutor) driver;
+        executor.executeScript("arguments[0].scrollIntoView({block: 'center', inline: 'nearest'});", driver.findElement(loc));
+        driver.findElement(loc).click();
     }
 
 

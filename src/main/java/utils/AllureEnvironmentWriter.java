@@ -1,8 +1,7 @@
 package utils;
 
 import io.appium.java_client.AppiumDriver;
-import io.appium.java_client.android.AndroidDriver;
-import io.appium.java_client.ios.IOSDriver;
+import org.openqa.selenium.Capabilities;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -19,29 +18,19 @@ public class AllureEnvironmentWriter {
         }
 
         try {
+            Capabilities capabilities = driver.getCapabilities();
             Properties props = new Properties();
-            props.setProperty("Environment", "Pre-Production");
-            props.setProperty("Automation", "Shoppers Stop Apps Regression");
+            props.setProperty("Environment", System.getProperty("env", "PROD").toUpperCase());
+            props.setProperty("Automation", "Shoppers Stop Msite Regression");
+            props.setProperty("Channel", "Msite");
+            props.setProperty("Browser", valueOrDefault(capabilities.getBrowserName(), "chrome"));
+            props.setProperty("Browser Version", valueOrDefault(capabilities.getBrowserVersion(), "unknown"));
+            props.setProperty("Platform", valueOrDefault(String.valueOf(capabilities.getPlatformName()), "unknown"));
+            props.setProperty("Mobile Device", System.getProperty("mobileDevice", "Pixel 7"));
 
-            if (driver instanceof AndroidDriver) {
-                props.setProperty("Platform", "Android");
-                props.setProperty("Device Name",
-                        driver.getCapabilities().getCapability("deviceName").toString());
-                props.setProperty("OS Version",
-                        driver.getCapabilities().getCapability("platformVersion").toString());
-                props.setProperty("App Package",
-                        driver.getCapabilities().getCapability("appPackage").toString());
-                props.setProperty("App Version", "8.9.41(7)"
-                );
-
-            } else if (driver instanceof IOSDriver) {
-                props.setProperty("Platform", "iOS");
-                props.setProperty("Device Name",
-                        driver.getCapabilities().getCapability("deviceName").toString());
-                props.setProperty("OS Version",
-                        driver.getCapabilities().getCapability("platformVersion").toString());
-                props.setProperty("App Version", "1.5.0(60)"
-                        );
+            String baseUrl = System.getProperty("baseUrl");
+            if (baseUrl != null && !baseUrl.isBlank()) {
+                props.setProperty("Base URL", baseUrl);
             }
 
             Path resultsDir = AllurePaths.resultsDir();
@@ -54,5 +43,9 @@ public class AllureEnvironmentWriter {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private static String valueOrDefault(String value, String fallback) {
+        return value == null || value.isBlank() || value.equalsIgnoreCase("null") ? fallback : value;
     }
 }

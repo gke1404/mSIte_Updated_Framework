@@ -7,7 +7,7 @@ Feature: User Login Functionality with Valid and Invalid Data
     And user enters the mobile number
     And user clicks on the Continue button
     Then user enters the OTP
-    And user clicks on the Account button
+    And user clicks on the Continue button
     And user validates that login successfully
 
   @regression
@@ -24,18 +24,19 @@ Feature: User Login Functionality with Valid and Invalid Data
     And user enters the mobile number
     And user clicks on the Continue button
     Then user enters the OTP
-    And user clicks on the Account button
+    And user clicks on the Continue button
     And user validates that login successfully
     And user clicks on the Logout button
     And user clicks on the Yes Logout button
 
-  @regression
+  @regression @act
   Scenario: TES4413 - Verify the Incorrect OTP functionality
     Given user clicks on the Account
     When user clicks on the Login button
     And user enters a different mobile number
     And user clicks on the Continue button
     Then user enters the Invalid OTP
+    And user clicks on the Continue button
     And user validates that Invalid OTP message is displayed
 
   @regression
@@ -45,6 +46,7 @@ Feature: User Login Functionality with Valid and Invalid Data
     And user enters a different mobile number
     And user clicks on the Continue button
     Then user enters the Invalid OTP
+    And user clicks on the Continue button for Android
     And user validates that Invalid OTP message is displayed
     And user clicks on the Resend OTP option
     And user validates that Resend OTP send successfully

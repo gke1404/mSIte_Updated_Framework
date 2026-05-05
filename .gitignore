@@ -41,5 +41,5 @@ build/
 src/test/resources/credentials/app-prod-release_8.9.41.apk
 
 allure-results/
-SS_Apps_Regression/allure-results/
+SS_Msite_Regression/allure-results/
 test-output/

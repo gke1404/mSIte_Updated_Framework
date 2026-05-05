@@ -1,180 +1,111 @@
 package pages;
 
-import io.appium.java_client.AppiumBy;
 import io.appium.java_client.AppiumDriver;
-import io.appium.java_client.ios.IOSDriver;
+import io.appium.java_client.android.AndroidDriver;
+import io.appium.java_client.android.nativekey.AndroidKey;
+import io.appium.java_client.android.nativekey.KeyEvent;
 import io.appium.java_client.pagefactory.AndroidFindBy;
-import io.appium.java_client.pagefactory.iOSXCUITFindBy;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
-import org.openqa.selenium.WebElement;
+import org.openqa.selenium.*;
+import org.openqa.selenium.interactions.PointerInput;
+import org.openqa.selenium.interactions.Sequence;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
+
 
 public class LoginPage extends BasePage {
 
-    // ---------- Locators ----------
-    @AndroidFindBy(accessibility = "Login/Signup")
-    @iOSXCUITFindBy(accessibility = "Login/Signup")
-    private WebElement loginButton;
+    public final JavascriptExecutor js = (JavascriptExecutor) driver;
 
-    @AndroidFindBy(xpath = "//android.widget.EditText")
-    @iOSXCUITFindBy(accessibility = "Mobile Number\n*\n+91\nEnter your mobile number")
-    private WebElement username;
+    private final By loginButton = By.xpath("//*[contains(text(), 'Login/Signup')]");
+    public final By userID = By.id("Mobile Number");
+    private final By continueButton = By.xpath("//p[contains(text(), 'Continue')]");
+    public final By invalidFormatMsg = By.xpath("//*[contains(text(),'Please enter a valid number')]");
+    private final By logout = By.xpath("//*[contains(text(),'LOGOUT')]");
+    private final By yesLogout = By.xpath("//button[.//*[normalize-space()='Yes, Log Out'] or normalize-space()='Yes, Log Out'] | //*[@role='button' and (.//*[normalize-space()='Yes, Log Out'] or normalize-space()='Yes, Log Out')] | //*[normalize-space()='Yes, Log Out']");
+    private final By invalidOTPMsg = By.xpath("//*[contains(text(), 'Please enter a valid OTP')]");
+    @AndroidFindBy(xpath = "//android.widget.Button[@text='Continue']")
+    private WebElement continueBtn;
 
-    @AndroidFindBy(accessibility = "Continue")
-    @iOSXCUITFindBy(accessibility = "Continue")
-    private WebElement continueButton;
+    private final By resendOTP = By.xpath("//div[contains(text(), 'Resend OTP')]");
+    public final By uidNotFound = By.xpath("//div[contains(text(),'Cannot find user with uid')]");
+    public final By maxOtpAttempts = By.xpath("//div[contains(text(),'Since you have exceeded the maximum OTP attempts')]");
+    public final By otpField = By.xpath("//div[contains(text(),'Please enter a valid OTP')]");
+    private final By xmark = By.xpath("//img[@alt=\"sheet_component_img\"]");
+    private final By iFrame = By.name("HyperServices");
 
-    @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'Total Spends')]")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[contains(@name, 'Total Spends')]")
-    private WebElement hello;
-
-    @AndroidFindBy(accessibility = "Logout")
-    @iOSXCUITFindBy(accessibility = "Logout")
-    private WebElement logoutButton;
-
-    @AndroidFindBy(accessibility = "Yes, Logout")
-    @iOSXCUITFindBy(accessibility = "Yes, Logout")
-    private WebElement yesLogoutButton;
-
-    @AndroidFindBy(accessibility = "OTP Verification")
-    @iOSXCUITFindBy(accessibility = "OTP Verification")
-    private WebElement otpVerification;
-
-    @AndroidFindBy(accessibility = "Please enter a valid OTP")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='Please enter a valid OTP']")
-    private WebElement invalidOtpMessage;
-
-    @AndroidFindBy(accessibility = "Resend SMS")
-    @iOSXCUITFindBy(accessibility = "Resend SMS")
-    private WebElement resendOtpButton;
-
-    @AndroidFindBy(xpath = "//android.widget.ImageView[contains(@content-desc,'OTP has sent!')]")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeImage[contains(@name,'OTP has sent!')]")
-    private WebElement resendOtpMessage;
-
-    @AndroidFindBy(accessibility = "Account, Tab 5 of 5")
-    @iOSXCUITFindBy(accessibility = "Account")
-    private WebElement accountButton;
-
-    @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'Please enter a valid mobile number')]")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeOther[contains(@name,'Please enter a valid mobile number')]")
-    private  WebElement invalidMobileNumber;
 
     public LoginPage(AppiumDriver driver) {
         super(driver);
         PageFactory.initElements(new AppiumFieldDecorator(driver), this);
     }
 
+
     // ---------- Common Actions ----------
     public void clickOnLoginButton() {
-        try {
-            waitForVisibility(loginButton);
-            safeClick(loginButton);
-        } catch (Exception e) {
-            if (driver instanceof IOSDriver) {
-                ((IOSDriver) driver).executeScript("mobile: tap", Map.of(
-                        "x", 195,
-                        "y", 215
-                ));
-            } else {
-                throw e;
-            }
-        }
+        waitForVisibility(loginButton);
+        click(loginButton);
     }
 
-    public void enterUserName(String user) throws InterruptedException {
-        safeClick(username);
-        Thread.sleep(500);
-        sendKeys(username, user);
+    public void enterUserName(String userName) {
+        waitForVisibility(userID);
+        sendKeys(userID, userName);
     }
 
     public void clickOnContinueButton() {
+        waitForVisibility(continueButton);
         click(continueButton);
     }
 
-    public String getUsername() {
-        waitForVisibility(hello);
-        return getAttribute(hello);
+//    public void clickOnContinueButtonAndroid() {
+//        waitForVisibility(continueBtn);
+//        click(continueBtn);
+//    }
+
+    public void enterOTP(String otp) {
+        for(int i = 0; i < otp.length(); i++) {
+            char digit = otp.charAt(i);
+            String xpath = "//input[@aria-label='Please enter OTP character " + (i + 1) + "']";
+            WebElement otpInput = new WebDriverWait(driver, Duration.ofSeconds(2)).until(ExpectedConditions.elementToBeClickable(By.xpath(xpath)));
+            otpInput.click();
+            otpInput.sendKeys(String.valueOf(digit));
+        }
+        hideKeyboardAfterOtpEntry();
     }
 
-    public void  clickOnLogoutButton() {
-       clickElementWithScroll(logoutButton);
-    }
-
-    public void clickOnYesLogoutButton() {
-        click(yesLogoutButton);
-    }
-
-    public String getInvalidOtpMessage() {
-        return getAttribute(invalidOtpMessage);
-    }
-
-    public void clickOnResendOtpButton() throws InterruptedException {
-        Thread.sleep(25000);
-        safeClick(resendOtpButton);
-    }
-
-    public String getResendOtpMessage() {
-        waitForVisibility(resendOtpMessage);
-        return getAttribute(resendOtpMessage);
+    private void hideKeyboardAfterOtpEntry() {
+        if (driver instanceof AndroidDriver androidDriver) {
+            try {
+                if (androidDriver.isKeyboardShown()) {
+                    androidDriver.hideKeyboard();
+                }
+            } catch (WebDriverException exception) {
+                androidDriver.pressKey(new KeyEvent(AndroidKey.BACK));
+            }
+        }
     }
 
     public String getInvalidMobileNumberMessage() {
-        waitForVisibility(invalidMobileNumber);
-        return getAttribute(invalidMobileNumber);
+        waitForVisibility(invalidFormatMsg);
+        return getText(invalidFormatMsg);
     }
 
-    public boolean isLoggedIn() {
-        try {
-            waitForVisibility(accountButton);
-            click(accountButton);
-            waitForVisibility(hello);
-            return hello.isDisplayed();
-        } catch (Exception e) {
-            return false;
-        }
+    public void clickOnLogoutButton() {
+        clickElementWithScroll(logout);
     }
 
-    public void logout() {
-        try {
-            waitForVisibility(accountButton);
-            click(accountButton);
-            clickElementWithScroll(logoutButton);
-            safeClick(yesLogoutButton);
-        } catch (Exception e) {
-            System.out.println("Logout failed or not required");
-        }
+    public void clickOnYesLogoutButton() {
+       waitForVisibility(yesLogout);
+       click(yesLogout);
     }
 
-    // ---------- New Default PIN Method (Cross-platform Safe) ----------
-    public void enterPinOneToSix() throws InterruptedException {
-        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-        String platformName = driver.getCapabilities().getCapability("platformName").toString();
-
-        if (platformName.equalsIgnoreCase("Android")) {
-            // 1. Wait for the OTP header to ensure the screen is loaded
-            waitForVisibility(otpVerification);
-
-            // 2. Locate the EditText field using the class name from your DOM
-            WebElement otpField = wait.until(ExpectedConditions.elementToBeClickable(
-                    AppiumBy.className("android.widget.EditText")));
-
-            // 3. Instead of pressKey, use sendKeys directly on the element
-            // This is much more stable for this specific UI structure
-            otpField.sendKeys("123456");
-
-        } else if (platformName.equalsIgnoreCase("iOS")) {
-            Thread.sleep(2000);
-            // iOS remains the same, but always find inside the loop to avoid Stale exceptions
-            for (int i = 1; i <= 6; i++) {
-                wait.until(ExpectedConditions.elementToBeClickable(
-                        AppiumBy.accessibilityId(String.valueOf(i)))).click();
-            }
-        }
+    public String getInvalidOtpMessage() {
+        waitForVisibility(invalidOTPMsg);
+        return getText(invalidOTPMsg);
     }
 }

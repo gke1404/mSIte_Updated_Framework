@@ -2,98 +2,91 @@ package driver;
 
 import io.appium.java_client.AppiumDriver;
 import io.appium.java_client.android.AndroidDriver;
-import io.appium.java_client.ios.IOSDriver;
+import io.appium.java_client.remote.SupportsContextSwitching;
 import org.openqa.selenium.remote.DesiredCapabilities;
+import utils.CredsLoader;
 
 import java.net.URL;
+import java.nio.file.Paths;
 import java.time.Duration;
+import java.util.List;
+import java.util.Map;
 
 public class DriverManager {
 
     private static AppiumDriver driver;
 
-    private DriverManager() {}
+    public static AppiumDriver getDriver() {
+        return driver;
+    }
 
     public static AppiumDriver createDriver() {
 
         try {
-            System.out.println(" ***** Driver initialization started ***** ");
+            System.out.println(" **** Driver initialization started ***** ");
 
-            String platformName = System.getProperty("platformName");
-            String deviceName = System.getProperty("deviceName");
-            String deviceUDID = System.getProperty("deviceUDID");
-
-            if (platformName == null || platformName.isEmpty()) {
-                throw new RuntimeException(" ***** platformName system property is not set ***** ");
-            }
+            String platformName = System.getProperty("platformName", "ANDROID");
+            String deviceName = System.getProperty("deviceName", "Android");
+            String url = CredsLoader.getInstance().get("prodURL");
+            String appiumServerUrl = System.getProperty("appiumServerUrl", "http://localhost:4723");
+            String chromeDriverPath = System.getProperty(
+                    "chromedriverExecutable",
+                    Paths.get("src", "test", "resources", "credentials", "chromedriver-win64", "chromedriver.exe")
+                            .toAbsolutePath()
+                            .toString()
+            );
 
             DesiredCapabilities capabilities = new DesiredCapabilities();
 
-            // -------- COMMON --------
             capabilities.setCapability("platformName", platformName);
+            capabilities.setCapability("browserName", "Chrome");
+            capabilities.setCapability("appium:autoGrantPermissions", true);
+            capabilities.setCapability("appium:disableWindowAnimation", true);
             capabilities.setCapability("appium:newCommandTimeout", 300);
+            capabilities.setCapability("appium:automationName", "UiAutomator2");
+            capabilities.setCapability("appium:deviceName", deviceName);
+            capabilities.setCapability("appium:chromedriverExecutable", chromeDriverPath);
+            capabilities.setCapability("appium:ensureWebviewsHavePages", true);
+            capabilities.setCapability("appium:chromeOptions", Map.of(
+                    "androidPackage", "com.android.chrome",
+                    "args", List.of("--disable-fre", "--no-first-run")
+            ));
 
-            // -------- ANDROID --------
-            if (platformName.equalsIgnoreCase("Android")) {
+            driver = new AndroidDriver(new URL(appiumServerUrl), capabilities);
 
-                capabilities.setCapability("appium:automationName", "UiAutomator2");
-                capabilities.setCapability("appium:deviceName", deviceName);
+            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
 
-                capabilities.setCapability("appium:autoGrantPermissions", true);
-                capabilities.setCapability("appium:disableWindowAnimation", true);
-
-                capabilities.setCapability("appium:appPackage", "shoppersstop.shoppersstop");
-                capabilities.setCapability("appium:appActivity", "shoppersstop.shoppersstop/.MainActivity");
-
-                driver = new AndroidDriver(new URL("http://localhost:4723"), capabilities);
-            }
-
-            // -------- IOS --------
-            else if (platformName.equalsIgnoreCase("iOS")) {
-
-                capabilities.setCapability("appium:automationName", "XCUITest");
-                capabilities.setCapability("appium:deviceName", deviceName);
-                capabilities.setCapability("appium:udid", deviceUDID);
-                capabilities.setCapability("appium:bundleId", "com.shoppersstop.apps");
-
-                // App behavior
-                capabilities.setCapability("appium:noReset", true);
-                capabilities.setCapability("appium:fullReset", false);
-                capabilities.setCapability("appium:dontStopAppOnReset", true);
-                capabilities.setCapability("appium:shouldTerminateApp", false);
-
-                // Performance tuning
-                capabilities.setCapability("appium:waitForQuiescence", false);
-                capabilities.setCapability("appium:shouldWaitForQuiescence", false);
-                capabilities.setCapability("appium:waitForIdleTimeout", 0);
-                capabilities.setCapability("appium:simpleIsVisibleCheck", true);
-
-                // WDA optimization
-                capabilities.setCapability("appium:useNewWDA", false);
-                capabilities.setCapability("appium:usePrebuiltWDA", true);
-                capabilities.setCapability("appium:wdaStartupRetries", 1);
-                capabilities.setCapability("appium:wdaStartupRetryInterval", 10000);
-
-                // Parallel execution support
-                capabilities.setCapability("appium:wdaLocalPort",
-                        System.getProperty("wdaLocalPort", "8100"));
-
-                driver = new IOSDriver(new URL("http://localhost:4723"), capabilities);
-            }
-
-            else {
-                throw new RuntimeException("Unsupported platform: " + platformName);
-            }
-
-            // IMPORTANT: Reduce implicit wait
-            driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(2));
+            driver.get(url);
+            switchToWebContext(driver);
 
             System.out.println(" ***** Driver initialization completed ***** ");
-
             return driver;
 
         } catch (Exception e) {
             throw new RuntimeException(" ***** Driver initialization failed ***** ", e);
         }
+    }
+
+    private static void switchToWebContext(AppiumDriver driver) throws InterruptedException {
+        if (!(driver instanceof SupportsContextSwitching contextDriver)) {
+            throw new IllegalStateException("Driver does not support Appium context switching.");
+        }
+
+        long endTime = System.currentTimeMillis() + Duration.ofSeconds(15).toMillis();
+
+        while (System.currentTimeMillis() < endTime) {
+            for (String contextName : contextDriver.getContextHandles()) {
+                if (contextName.contains("CHROMIUM") || contextName.contains("WEBVIEW")) {
+                    contextDriver.context(contextName);
+                    System.out.println("Switched to Appium web context: " + contextName);
+                    return;
+                }
+            }
+            Thread.sleep(500);
+        }
+
+        throw new IllegalStateException(
+                "Unable to switch to msite web context. Current contexts: " + contextDriver.getContextHandles()
+        );
     }
 }

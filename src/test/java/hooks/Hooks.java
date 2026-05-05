@@ -3,16 +3,12 @@ package hooks;
 import context.TestContext;
 import driver.DriverManager;
 import io.appium.java_client.AppiumDriver;
-import io.appium.java_client.InteractsWithApps;
-import io.appium.java_client.ios.IOSDriver;
 import io.cucumber.java.*;
 import io.qameta.allure.Allure;
 import org.apache.commons.io.FileUtils;
 import org.openqa.selenium.OutputType;
 import org.openqa.selenium.TakesScreenshot;
-import pages.LoginPage;
 import utils.*;
-import pages.LoginPage.*;
 import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.IOException;
@@ -45,7 +41,6 @@ public class Hooks {
 
         AppiumDriver driver = DriverManager.createDriver();
         context.driver = driver;
-        context.loginPage = new LoginPage(driver);
     }
 
     // ---------- ALLURE ENV ----------
@@ -59,24 +54,6 @@ public class Hooks {
     public void writeAllureCategories() {
         if (categoriesWritten.compareAndSet(false, true)) {
             AllureCategoryWriter.createCategories();
-        }
-    }
-
-    // ---------- iOS APP RESTART + LOGIN CONTROL ----------
-    @Before(order = 4)
-    public void handleIOSAppState() {
-
-        if (context.driver instanceof IOSDriver) {
-
-            InteractsWithApps appDriver = (InteractsWithApps) context.driver;
-
-            appDriver.terminateApp("com.shoppersstop.apps");
-            appDriver.activateApp("com.shoppersstop.apps");
-
-            if (context.loginPage.isLoggedIn()) {
-                context.loginPage.logout();
-                System.out.println(" ***** Logout executed **** ");
-            }
         }
     }
 

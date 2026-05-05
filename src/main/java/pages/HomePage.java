@@ -35,11 +35,11 @@ public class HomePage extends BasePage {
             return;
         }
         waitForVisibility(getStarted);
-        safeClick(getStarted);
+        click(getStarted);
     }
     public void clickOnHomeButton() {
         waitForVisibility(homeTab);
-        safeClick(homeTab);
+        click(homeTab);
     }
 
     public void clickOnMenCategory() {

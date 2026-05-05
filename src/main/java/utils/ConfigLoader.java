@@ -9,30 +9,28 @@ public class ConfigLoader {
     private final Properties properties;
 
     private ConfigLoader() {
-        String env = System.getProperty("env", "DEV").toUpperCase();
+        String env = System.getProperty("env", "PROD").toUpperCase();
         Environment environment;
 
         try {
             environment = Environment.valueOf(env);
         } catch (IllegalArgumentException e) {
             throw new RuntimeException(
-                    "Invalid env value: " + env + " | Allowed: DEV, PROD"
+                    "Invalid env value: " + env + " | Allowed: DEV, UAT, STAGING, PROD"
             );
         }
 
         switch (environment) {
             case DEV:
+            case UAT:
+            case STAGING:
                 properties = PropertyUtils.load(
-                        "src/test/resources/config/devconfig.properties");
-                break;
-
-            case PROD:
-                properties = PropertyUtils.load(
-                        "src/test/resources/config/prodconfig.properties");
+                        "src/test/resources/config/uatconfig.properties");
                 break;
 
             default:
-                throw new RuntimeException("Unsupported environment: " + env);
+                properties = PropertyUtils.load(
+                        "src/test/resources/config/prodconfig.properties");
         }
     }
 

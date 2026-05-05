@@ -69,14 +69,14 @@ Feature: Verify the Account Module in the Application
     And user validates that error message is displayed
 
   @regression
-  Scenario: TES4812 - Verify the functionality of Help and Support
-    When user clicks on the Help and Support
-    And user validates that help and support page navigated
-
-  @regression
   Scenario: TES4812 - Verify the functionality of My Wallet navigation
     When user clicks on the My Wallet
     And user validates that my wallet page navigated
+
+  @regression
+  Scenario: TES4812 - Verify the functionality of Help and Support
+    When user clicks on the Help and Support
+    And user validates that help and support page navigated
 
   @regression
   Scenario: TES4812 - Verify the functionality of Personal Shoppers navigation

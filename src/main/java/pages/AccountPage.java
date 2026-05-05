@@ -6,33 +6,28 @@ import io.appium.java_client.ios.IOSDriver;
 import io.appium.java_client.pagefactory.AndroidFindBy;
 import io.appium.java_client.pagefactory.AppiumFieldDecorator;
 import io.appium.java_client.pagefactory.iOSXCUITFindBy;
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.PageFactory;
 
 public class AccountPage extends BasePage {
 
-    @AndroidFindBy(accessibility = "Account, Tab 5 of 5")
-    @iOSXCUITFindBy(accessibility = "Account")
-    private WebElement accountButton;
+    private final By accountButton = By.xpath("(//*[contains(text(), 'profile')])[1]");
+
 
     @AndroidFindBy(xpath = "//android.widget.ImageView[contains(@content-desc,'Profile')]")
-    @iOSXCUITFindBy(accessibility = "Profile\nManage your profile details")
     private WebElement myProfile;
 
     @AndroidFindBy(xpath = "//android.view.View[contains(@content-desc,'My Profile')]")
-    @iOSXCUITFindBy(xpath = "//XCUIElementTypeStaticText[@name='First Name']")
     private WebElement myProfilePage;
 
     @AndroidFindBy(xpath = "(//android.widget.EditText)[1]")
-    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeOther//XCUIElementTypeTextField[1])[1]")
     private WebElement firstName;
 
     @AndroidFindBy(xpath = "(//android.widget.EditText)[2]")
-    @iOSXCUITFindBy(xpath = "(//XCUIElementTypeOther//XCUIElementTypeTextField[2])[1]")
     private WebElement lastName;
 
     @AndroidFindBy(accessibility = "Male")
-    @iOSXCUITFindBy(accessibility = "Male")
     private WebElement genderMale;
 
     @AndroidFindBy(accessibility = "Female")
@@ -123,18 +118,7 @@ public class AccountPage extends BasePage {
     }
 
     public void clickOnAccount() throws InterruptedException {
-        if (driver instanceof AndroidDriver) {
-            return;
-        }
         Thread.sleep(2000);
-        waitForClickable(accountButton);
-        safeClick(accountButton);
-    }
-
-    public void clickOnAccountButton() {
-        if (driver instanceof IOSDriver) {
-            return;
-        }
         waitForVisibility(accountButton);
         click(accountButton);
     }
@@ -144,132 +128,132 @@ public class AccountPage extends BasePage {
         click(myProfile);
     }
 
-    public String getMyProfileText() {
-        waitForVisibility(myProfilePage);
-        return getAttribute(myProfilePage);
-    }
-
-    public void enterFirstName(String name) {
-        waitForVisibility(firstName);
-        click(firstName);
-        sendKeys(firstName, name);
-    }
-
-    public String getFirstName() {
-        waitForVisibility(firstName);
-        return getAttribute(firstName);
-    }
-
-    public void enterLastName(String name) {
-        waitForVisibility(lastName);
-        click(lastName);
-        sendKeys(lastName, name);
-    }
-
-    public String getLastName() {
-        waitForVisibility(lastName);
-        return getAttribute(lastName);
-    }
-
-    public void toggleGender() {
-        closeKeyboardBeforeNextField();
-        boolean isMaleSelected = genderMale.isSelected();
-
-        if (isMaleSelected) {
-            genderFemale.click();
-        } else {
-            genderMale.click();
-        }
-    }
-
-    public void clickOnUpdateChanges() {
-        waitForClickable(updateChanges);
-        safeClick(updateChanges);
-    }
-
-    public void clickOnManageAddresses() {
-        clickElementWithScroll(manageAddresses);
-    }
-
-    public void clickOnAddAddress() {
-        waitForVisibility(addAddress);
-        click(addAddress);
-    }
-
-    public void enterMobileNumber(String num) {
-        waitForVisibility(mobileNumber);
-        click(mobileNumber);
-        sendKeys(mobileNumber, num);
-    }
-
-    public void enterPinCode(String pin) {
-        scrollToElementAndFocus(pinCode);
-        sendKeys(pinCode, pin);
-    }
-
-    public void enterAddress(String address) {
-        scrollToElementAndFocus(addressBox);
-        sendKeys(addressBox, address);
-    }
-
-    public void clickOnWork() {
-        scrollToElementAndFocus(work);
-    }
-    public void clickOnSaveAddress() {
-        waitForVisibility(addAddress2);
-        click(addAddress2);
-    }
-
-    public void clickOnDEditAddress() {
-        waitForVisibility(editAddress);
-        click(editAddress);
-    }
-
-    public void clickOnSaveChanges() {
-        waitForVisibility(saveChanges);
-        click(saveChanges);
-    }
-
-    public void clickOnRemoveAddress() {
-        waitForVisibility(removeAddress);
-        click(removeAddress);
-    }
-
-    public void clickOnRemoveAddress2() {
-        waitForVisibility(removeAddress2);
-        click(removeAddress2);
-    }
-
-    public String getInvalidPinCode() {
-        waitForVisibility(pinCodeInput);
-        return getAttribute(pinCodeInput);
-    }
-
-    public void clickOnHelp() {
-        clickElementWithScroll(help);
-    }
-
-    public String getHelpText() {
-        waitForVisibility(helpPage);
-        return getAttribute(helpPage);
-    }
-
-    public void clickOnMyWallet() {
-        waitForVisibility(myWallet);
-        clickElementWithScroll(myWallet);
-    }
-
-    public String getMyWalletText() {
-        waitForVisibility(myWalletPage);
-        return getAttribute(myWalletPage);
-    }
-
-    public void clickOnPersonalShopper() {
-        clickElementWithScroll(personalShopper);
-    }
-
-    public String getPersonalShopperText() {
-        waitForVisibility(personalShopperPage);
-        return getAttribute(personalShopperPage);
-    }
+//    public String getMyProfileText() {
+//        waitForVisibility(myProfilePage);
+//        return getAttribute(myProfilePage);
+//    }
+//
+//    public void enterFirstName(String name) {
+//        waitForVisibility(firstName);
+//        click(firstName);
+//        sendKeys(firstName, name);
+//    }
+//
+//    public String getFirstName() {
+//        waitForVisibility(firstName);
+//        return getAttribute(firstName);
+//    }
+//
+//    public void enterLastName(String name) {
+//        waitForVisibility(lastName);
+//        click(lastName);
+//        sendKeys(lastName, name);
+//    }
+//
+//    public String getLastName() {
+//        waitForVisibility(lastName);
+//        return getAttribute(lastName);
+//    }
+//
+//    public void toggleGender() {
+//        closeKeyboardBeforeNextField();
+//        boolean isMaleSelected = genderMale.isSelected();
+//
+//        if (isMaleSelected) {
+//            genderFemale.click();
+//        } else {
+//            genderMale.click();
+//        }
+//    }
+//
+//    public void clickOnUpdateChanges() {
+//        waitForVisibility(updateChanges);
+//        click(updateChanges);
+//    }
+//
+//    public void clickOnManageAddresses() {
+//        clickElementWithScroll(manageAddresses);
+//    }
+//
+//    public void clickOnAddAddress() {
+//        waitForVisibility(addAddress);
+//        click(addAddress);
+//    }
+//
+//    public void enterMobileNumber(String num) {
+//        waitForVisibility(mobileNumber);
+//        click(mobileNumber);
+//        sendKeys(mobileNumber, num);
+//    }
+//
+//    public void enterPinCode(String pin) {
+//        scroll("Down");
+//        sendKeys(pinCode, pin);
+//    }
+//
+//    public void enterAddress(String address) {
+//        scroll("Down");
+//        sendKeys(addressBox, address);
+//    }
+//
+//    public void clickOnWork() {
+//        scroll("Down")(work);
+//    }
+//    public void clickOnSaveAddress() {
+//        waitForVisibility(addAddress2);
+//        click(addAddress2);
+//    }
+//
+//    public void clickOnDEditAddress() {
+//        waitForVisibility(editAddress);
+//        click(editAddress);
+//    }
+//
+//    public void clickOnSaveChanges() {
+//        waitForVisibility(saveChanges);
+//        click(saveChanges);
+//    }
+//
+//    public void clickOnRemoveAddress() {
+//        waitForVisibility(removeAddress);
+//        click(removeAddress);
+//    }
+//
+//    public void clickOnRemoveAddress2() {
+//        waitForVisibility(removeAddress2);
+//        click(removeAddress2);
+//    }
+//
+//    public String getInvalidPinCode() {
+//        waitForVisibility(pinCodeInput);
+//        return getAttribute(pinCodeInput);
+//    }
+//
+//    public void clickOnHelp() {
+//        clickElementWithScroll(help);
+//    }
+//
+//    public String getHelpText() {
+//        waitForVisibility(helpPage);
+//        return getAttribute(helpPage);
+//    }
+//
+//    public void clickOnMyWallet() {
+//        waitForVisibility(myWallet);
+//        clickElementWithScroll(myWallet);
+//    }
+//
+//    public String getMyWalletText() {
+//        waitForVisibility(myWalletPage);
+//        return getAttribute(myWalletPage);
+//    }
+//
+//    public void clickOnPersonalShopper() {
+//        clickElementWithScroll(personalShopper);
+//    }
+//
+//    public String getPersonalShopperText() {
+//        waitForVisibility(personalShopperPage);
+//        return getAttribute(personalShopperPage);
+//    }
 }
